@@ -35,6 +35,7 @@
     "format": "prettier nodes credentials --write",
     "lint": "eslint nodes credentials package.json",
     "lintfix": "eslint nodes credentials package.json --fix",
+    "test": "pnpm build && node --test",
     "prepublishOnly": "pnpm build && pnpm lint -c eslint.prepublish.config.mjs nodes credentials package.json"
   },
   "files": [

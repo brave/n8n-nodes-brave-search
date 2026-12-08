@@ -23,4 +23,11 @@ const buildQuery = (query: Record<string, any>) => {
 	return { q, ...rest }; // Return the new object
 };
 
-export default { key, endpoint, details, parameters, buildQuery } satisfies BraveSearchOperation;
+export default {
+	key,
+	endpoint,
+	method: 'POST',
+	details,
+	parameters,
+	buildQuery,
+} satisfies BraveSearchOperation;

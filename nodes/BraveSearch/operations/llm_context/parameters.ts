@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { gogglesParameter } from '../../goggles';
 import { CountryCodes, LanguageCodes } from './data';
 
 const parameters: INodeProperties[] = [];
@@ -102,19 +103,7 @@ optional_parameters.push(
 			maxValue: 8192,
 		},
 	},
-	{
-		displayName: 'Goggles',
-		name: 'goggles',
-		type: 'string',
-		typeOptions: {
-			multipleValues: true,
-			multipleValueButtonText: 'Add Goggle URL',
-		},
-		default: [],
-		description:
-			'Goggles act as a custom re-ranking on top of Brave’s search index. The parameter supports one or more URLs where the desired Goggle(s) will be found.',
-		placeholder: 'Example: https://raw.githubusercontent.com/…/tech_blogs.goggle',
-	},
+	gogglesParameter,
 	{
 		displayName: 'Freshness',
 		name: 'freshness',

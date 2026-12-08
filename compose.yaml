@@ -1,0 +1,20 @@
+name: brave-search-n8n-dev
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.5.4
+    ports:
+      - "127.0.0.1:${N8N_DEV_PORT:-5678}:5678"
+    environment:
+      N8N_CUSTOM_EXTENSIONS: /opt/n8n/custom
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - type: bind
+        source: ./dist
+        target: /opt/n8n/custom
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  n8n_data:

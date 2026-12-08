@@ -78,18 +78,6 @@ optional_parameters.push(
 		},
 	},
 	{
-		displayName: 'Maximum Number of Snippets',
-		name: 'maximum_number_of_snippets',
-		type: 'number',
-		default: 50,
-		description:
-			'Maximum number of different snippets (or chunks of text) to include in LLM context. The default is 50 and the maximum is 256.',
-		typeOptions: {
-			minValue: 1,
-			maxValue: 256,
-		},
-	},
-	{
 		displayName: 'Context Threshold Mode',
 		name: 'context_threshold_mode',
 		type: 'options',
@@ -112,18 +100,6 @@ optional_parameters.push(
 		typeOptions: {
 			minValue: 512,
 			maxValue: 8192,
-		},
-	},
-	{
-		displayName: 'Maximum Number of Snippets Per URL',
-		name: 'maximum_number_of_snippets_per_url',
-		type: 'number',
-		default: 50,
-		description:
-			'Maximum number of snippets to include per URL. The default is 50 and the maximum is 100.',
-		typeOptions: {
-			minValue: 1,
-			maxValue: 100,
 		},
 	},
 	{

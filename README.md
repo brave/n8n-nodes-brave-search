@@ -45,46 +45,24 @@ You should familarize yourself with the various _response objects_, to understan
 
 ## Development
 
-To streamline and accelerate the development process, follow these steps:
+Build the node on your machine with pnpm and run n8n in Docker. You'll need Node.js, pnpm, and a running Docker engine with Docker Compose (included in Docker Desktop).
 
-### Quick Start (Recommended)
+### Quick start
 
-1. Install _n8n_ globally (`pnpm add -g n8n`).
-2. Install dependencies: `pnpm install`
-3. Run the full development environment: `pnpm run dev:full`
-4. Open the n8n editor UI in your browser (typically at http://localhost:5678).
+1. Install dependencies: `pnpm install`.
+2. Build the node, start TypeScript watch mode, and launch the pinned n8n container: `pnpm run dev:full`.
+3. Open http://localhost:5678. On first launch, create a local owner account, then add your [Brave Search credentials](#credentials).
 
-The `dev:full` script automatically:
-- Builds the project
-- Starts TypeScript compilation in watch mode
-- Launches n8n with the proper environment variables set
-- Enables hot reloading for development
+`compose.yaml` pins the n8n version and mounts the built `dist/` directory read-only as a custom extension. After changing TypeScript, wait for the watch build to finish, then run `docker compose restart n8n` and refresh the editor. Run `pnpm build` before restarting if you changed an icon.
 
-### Manual Development Setup
+### Run the build and n8n separately
 
-If you prefer to run commands separately:
+- Run `pnpm build` once, then `pnpm dev` to watch TypeScript changes.
+- Run `pnpm run dev:n8n` to start n8n and follow its logs, or `docker compose up -d` to run it in the background.
+- Run `docker compose stop` to stop n8n. The Compose volume retains workflows and credentials between runs. If port `5678` is already in use, set `N8N_DEV_PORT` to a free port before starting Compose.
 
-1. Install _n8n_ globally (`pnpm add -g n8n`).
-2. Install dependencies: `pnpm install`
-3. Build the project: `pnpm build`
-4. Start TypeScript watch mode: `pnpm dev`
-5. In a separate terminal, start n8n: `pnpm run dev:n8n`
+If you already run n8n outside Docker, use `pnpm run dev:n8n:local` after building.
 
-### Alternative: System Environment Variables
+This setup uses SQLite and loads `CUSTOM.braveSearch` from the local build. You don't need to install the published package in this instance. On n8n 3.5.4, a fresh Community Nodes install of `@brave/n8n-nodes-brave-search` is rejected because n8n's bundled LangChain package already declares `braveSearchApi`. The local build still loads because custom extensions use a different loader.
 
-You can also set environment variables manually if preferred:
-- Set `N8N_CUSTOM_EXTENSIONS` to the `/dist` directory of this repository
-- Set `N8N_DEV_RELOAD` to `true`
-- Run `pnpm run dev` and `n8n start` separately
-
-You should now be able to search for and use the Brave Search node in your n8n workflows.
-
-### First-Time Setup Notes
-
-> **Important:** When launching n8n locally for the first time, the startup process may take 1-2 minutes to initialize. Wait for the "Editor is now accessible via web browser" message in the terminal before opening your browser.
-> 
-> On first access to http://localhost:5678, you'll be prompted to create an admin user account for your local n8n instance. 
-> 
-> **Remember:** You'll need to configure your Brave Search API credentials in the n8n interface before the node will function. See the [Credentials](#credentials) section above for API key information.
-> 
-> If you encounter issues or need to start fresh, you can reset n8n to its initial state by running `n8n user-management:reset`.
+To test community-package installation on PostgreSQL, use the Community Nodes manager in a separate PostgreSQL-backed n8n instance without the `dist/` mount. A successful search with the mounted node doesn't test package installation.

@@ -32,7 +32,7 @@ An API key is required in order to issue calls to the Brave Search API. Get star
 
 ## Compatibility
 
-Tested locally against n8n v1.93.0.
+Previously tested against n8n v1.93.0. The Docker dev setup tests the local build on n8n v3.5.4; see [Development](#development) for a known Community Nodes installation conflict.
 
 ## Usage
 
@@ -45,21 +45,26 @@ You should familarize yourself with the various _response objects_, to understan
 
 ## Development
 
-Build the node on your machine with pnpm and run n8n in Docker. You'll need Node.js, pnpm, and a running Docker engine with Docker Compose (included in Docker Desktop).
+Build the node on your machine with pnpm and run n8n in Docker. Use Node.js 24 (as in CI), pnpm 11, and a running Docker engine with Docker Compose (included in Docker Desktop).
 
 ### Quick start
 
 1. Install dependencies: `pnpm install`.
 2. Build the node, start TypeScript watch mode, and launch the pinned n8n container: `pnpm run dev:full`.
-3. Open http://localhost:5678. On first launch, create a local owner account, then add your [Brave Search credentials](#credentials).
+3. Once n8n is ready, open http://localhost:5678. On first launch, create a local owner account, then add your [Brave Search credentials](#credentials).
 
-`compose.yaml` pins the n8n version and mounts the built `dist/` directory read-only as a custom extension. After changing TypeScript, wait for the watch build to finish, then run `docker compose restart n8n` and refresh the editor. Run `pnpm build` before restarting if you changed an icon.
+`compose.yaml` pins the n8n version and mounts the built `dist/` directory read-only as a custom extension. To reload node or icon changes, press Ctrl+C in the `dev:full` terminal, rerun `pnpm run dev:full`, and refresh the editor once n8n is ready. This rebuilds both TypeScript and icons.
 
 ### Run the build and n8n separately
 
-- Run `pnpm build` once, then `pnpm dev` to watch TypeScript changes.
-- Run `pnpm run dev:n8n` to start n8n and follow its logs, or `docker compose up -d` to run it in the background.
-- Run `docker compose stop` to stop n8n. The Compose volume retains workflows and credentials between runs. If port `5678` is already in use, set `N8N_DEV_PORT` to a free port before starting Compose.
+Run `pnpm build` once, then `pnpm dev` to watch TypeScript changes. In a separate terminal, choose how to run n8n:
+
+- **Foreground:** Run `pnpm run dev:n8n` to start n8n and follow its logs. To reload changes, press Ctrl+C in that terminal and rerun the command.
+- **Background:** Run `docker compose up -d`. Use `docker compose restart n8n` to reload changes and `docker compose stop` to stop n8n.
+
+Before restarting n8n, wait for the TypeScript watcher to finish compiling, or run `pnpm build` if you changed an icon. Refresh the editor once n8n is ready.
+
+The Compose volume retains workflows and credentials between runs. If port `5678` is already in use, set `N8N_DEV_PORT` to a free port before starting Compose and use that port in the editor URL.
 
 If you already run n8n outside Docker, use `pnpm run dev:n8n:local` after building.
 

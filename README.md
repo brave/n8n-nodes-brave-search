@@ -32,7 +32,7 @@ An API key is required in order to issue calls to the Brave Search API. Get star
 
 ## Compatibility
 
-Previously tested against n8n v1.93.0. The Docker dev setup tests the local build on n8n v3.5.4; see [Development](#development) for a known Community Nodes installation conflict.
+The local build was tested successfully on n8n v3.5.4. See [Development](#development) for a known Community Nodes installation conflict.
 
 ## Usage
 

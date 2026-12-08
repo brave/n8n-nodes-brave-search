@@ -17,10 +17,17 @@ const details: INodePropertyOptions = {
 // All properties are only contextually visible for this operation
 parameters.forEach((p: INodeProperties) => (p.displayOptions = { show: { operation: [key] } }));
 
-// Simple implementation right now, but could do validation/etc. in future updates
 const buildQuery = (query: Record<string, any>) => {
-	const { query: q, ...rest } = query; // Destructure 'query' as 'q' and collect the rest
-	return { q, ...rest }; // Return the new object
+	const { query: q, units, ...rest } = query;
+	// The editor stores “None” as an empty string, which the JSON endpoint rejects.
+	return { q, ...rest, ...(units && { units }) };
 };
 
-export default { key, endpoint, details, parameters, buildQuery } satisfies BraveSearchOperation;
+export default {
+	key,
+	endpoint,
+	method: 'POST',
+	details,
+	parameters,
+	buildQuery,
+} satisfies BraveSearchOperation;

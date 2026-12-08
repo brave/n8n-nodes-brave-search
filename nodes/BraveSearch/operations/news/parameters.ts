@@ -1,4 +1,5 @@
 import type { INodeProperties } from 'n8n-workflow';
+import { gogglesParameter } from '../../goggles';
 import { CountryCodes, LanguageCodes, MarketCodes } from './data';
 
 const parameters: INodeProperties[] = [];
@@ -138,19 +139,7 @@ optional_parameters.push(
 		description:
 			'Whether to enable extra snippets for the search query. A snippet is an excerpt from a page you get as a result of the query, and extra_snippets allow you to get up to 5 additional, alternative excerpts. Only available under Free AI, Base AI, Pro AI, Base Data, Pro Data and Custom plans.',
 	},
-	{
-		displayName: 'Goggles',
-		name: 'goggles',
-		type: 'string',
-		typeOptions: {
-			multipleValues: true,
-			multipleValueButtonText: 'Add Goggle URL',
-		},
-		default: [],
-		description:
-			'Goggles act as a custom re-ranking on top of Brave’s search index. The parameter supports one or more URLs where the desired Goggle(s) will be found.',
-		placeholder: 'Example: https://raw.githubusercontent.com/…/tech_blogs.goggle',
-	},
+	gogglesParameter,
 );
 
 if (optional_parameters.length > 0) {

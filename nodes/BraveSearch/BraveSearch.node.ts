@@ -10,6 +10,7 @@ import {
 } from 'n8n-workflow';
 
 import { resolveBaseUrl, API_BASE_URL } from './constants';
+import { normalizeGoggles } from './goggles';
 import { OPERATIONS, PROPERTIES, type BraveSearchOperation } from './operations';
 
 /**
@@ -70,8 +71,8 @@ export class BraveSearch implements INodeType {
 		ctx: IExecuteFunctions,
 		operation: BraveSearchOperation,
 		index: number,
-	): Record<string, NodeParameterValue> {
-		const params = {} as Record<string, NodeParameterValue>;
+	): Record<string, NodeParameterValue | string[]> {
+		const params: Record<string, NodeParameterValue | string[]> = {};
 
 		for (const { name, type } of operation.parameters) {
 			const nodeParam = ctx.getNodeParameter(name, index);
@@ -80,20 +81,10 @@ export class BraveSearch implements INodeType {
 			if (type === 'collection' && name === 'additionalParameters') {
 				const additional_parameters = ctx.getNodeParameter('additionalParameters', index) ?? {};
 				Object.entries(additional_parameters).forEach(([key, value]) => {
-					// TODO (Sampson): Move specialized handling to the operation's `buildQuery` method
-					if (key === 'result_filter') value = value.join(',');
-					/**
-					 * TODO (Sampson): Add support for multiple goggles.
-					 * The API currently does not support a comma-separated
-					 * list of goggle URLs. As such, we would need to pass
-					 * multiple goggle URLs as separate parameters on the
-					 * query string (e.g. `goggles=url1&goggles=url2`).
-					 * For now, we will just pass the first goggle URL.
-					 */
 					if (key === 'goggles') {
-						const [url] = value.flat();
-						if (url?.trim().length) value = url;
-						else return; // Skip if no goggles are provided
+						const goggles = normalizeGoggles(value);
+						if (goggles.length) params[key] = goggles;
+						return;
 					}
 					params[key] = value;
 				});
@@ -107,13 +98,15 @@ export class BraveSearch implements INodeType {
 
 	static async performRequest(ctx: IExecuteFunctions, index: number): Promise<any> {
 		const operation = OPERATIONS[ctx.getNodeParameter('operation', index)];
-		const params = BraveSearch.buildParams(ctx, operation, index);
+		const params = operation.buildQuery(BraveSearch.buildParams(ctx, operation, index));
+		const method = operation.method ?? 'GET';
 		const credentials = await ctx.getCredentials('braveSearchApi');
 		const baseUrl = resolveBaseUrl(credentials.baseUrl, API_BASE_URL);
-		// TODO (Sampson): Modify this approach to support multiple goggle URLs, etc.
 		const response = await ctx.helpers.httpRequestWithAuthentication.call(ctx, 'braveSearchApi', {
 			url: `${baseUrl}${operation.endpoint}`,
-			qs: operation.buildQuery(params),
+			method,
+			// POST keeps inline Goggles out of the URL and sends lists as JSON arrays.
+			...(method === 'POST' ? { body: params } : { qs: params }),
 			returnFullResponse: true,
 			json: true,
 		});

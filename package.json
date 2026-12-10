@@ -61,7 +61,7 @@
     "gulp": "5.0.1",
     "jsonc-eslint-parser": "3.3.2",
     "prettier": "3.10.2",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "n8n-workflow": "*"

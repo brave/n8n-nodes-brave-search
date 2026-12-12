@@ -51,7 +51,7 @@
     ]
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript-eslint/parser": "8.74.0",
     "concurrently": "10.1.0",
     "cross-env": "10.1.0",

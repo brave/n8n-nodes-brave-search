@@ -18,9 +18,9 @@ const details: INodePropertyOptions = {
 parameters.forEach((p: INodeProperties) => (p.displayOptions = { show: { operation: [key] } }));
 
 const buildQuery = (query: Record<string, any>) => {
-	const { query: q, units, ...rest } = query;
-	// The editor stores “None” as an empty string, which the JSON endpoint rejects.
-	return { q, ...rest, ...(units && { units }) };
+	const { query: q, units, freshness, ...rest } = query;
+	// The editor stores “None” / “All Time” as an empty string, which the JSON endpoint rejects.
+	return { q, ...rest, ...(units && { units }), ...(freshness && { freshness }) };
 };
 
 export default {

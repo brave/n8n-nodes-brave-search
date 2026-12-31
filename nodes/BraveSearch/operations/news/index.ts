@@ -17,10 +17,10 @@ const details: INodePropertyOptions = {
 // All properties are only contextually visible for this operation
 parameters.forEach((p: INodeProperties) => (p.displayOptions = { show: { operation: [key] } }));
 
-// Simple implementation right now, but could do validation/etc. in future updates
 const buildQuery = (query: Record<string, any>) => {
-	const { query: q, ...rest } = query; // Destructure 'query' as 'q' and collect the rest
-	return { q, ...rest }; // Return the new object
+	const { query: q, freshness, ...rest } = query;
+	// The editor stores “All Time” as an empty string, which the JSON endpoint rejects.
+	return { q, ...rest, ...(freshness && { freshness }) };
 };
 
 export default {
